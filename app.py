@@ -1,8 +1,9 @@
 import sys
+import time
 import re
 import random
 from PyQt6.QtWidgets import QApplication, QGridLayout, QVBoxLayout, QPushButton, QLabel, QLineEdit, QWidget, QMainWindow
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QPixmap
 from sqlalchemy.orm import Session
 
@@ -32,11 +33,9 @@ class Student:
         self.__point += points
     def change_rank(self, rank):
         self.__rank = rank
-        
-    
+         
 
-student = Student('ali mohammadi', '1', '2')
-print(student.get_info()['name'])
+student = Student('ali', '1', '2')
 
 
 class LogIn(QWidget):
@@ -150,7 +149,7 @@ class SignUp(QWidget):
         self.ly0.addWidget(self.label5, 10, 0)
         self.setLayout(self.ly0)
     
-    def _sign_up(self):
+    def _sign_up(self): 
         name = self.ql1.text()
         national_code = self.ql2.text()
         password = self.ql3.text()
@@ -163,14 +162,24 @@ class SignUp(QWidget):
             return 0
         for key in dict_all_data:
             if national_code == key:    
-                self.ql4.setText("Error: This national code has signed up before")
+                self.label5.setText("Error: This national code has signed up before")
                 return 0
             if dict_all_data[key].get_info()['name'] == name:
-                self.ql4.setText("Error: This name has signed up before")
+                self.label5.setText("Error: This name has signed up before")
                 return 0
+        if not re.match(name_validator, name):
+            self.label5.setText("Error: The name just contain letter ,1 at least.")
+            return 0
+        if not re.match(national_code_validator, national_code):
+            self.label5.setText("Error: National code must be created with 10 numbers.")
+            return 0
+        if not re.match(password_validator, password):
+            self.label5.setText("Error: Password must created with at least 1 number, \nat least 1 letter and 5 another characters.")
+            return 0 
         new_student = Student(name, national_code, password)
-        self.ql4.setText("Sign Up is Successfully\n" \
-        "Welcome to this app")
+        self.label5.setText("Sign Up is Successfully!\n" \
+        "Welcome to this app.")
+        self.label5.setStyleSheet("color: lightgreen; font-size: 15px; font-weight: bold;")
         return 1
 
 
@@ -213,17 +222,22 @@ class MathTestWindowStart(QWidget):
         self.ly0 = QGridLayout()
         self.button1 = QPushButton("Start")
         self.button1.setStyleSheet('background-color: white')
-        self.label1 = QLabel("HEADS UP >> with each correct question you give 3 points, and with each wrong question \nyou lose 1 point, " \
-        "and if you don't answer nor give nor lose.")
+        self.label1 = QLabel("HEADS UP >> with each correct question you give 3 points, and with each wrong question \n you lose 1 point, " \
+        "and if you don't answer nor give nor lose.\n and if you fill the A you have a free time for per questoin but at the deadline close the Test.\n" \
+        "if you fill the B you have determined time for per question. you must fill A or B.")
         self.label1.setStyleSheet('color: red; font-size: 13px;')
-        self.label1.setFixedSize(600, 50)
+        self.label1.setFixedSize(600, 70)
         self.label2 = QLabel('Count of Questions: ')
         self.ql1 = QLineEdit()
         self.label3 = QLabel("Minimum: ")
         self.ql2 = QLineEdit()
         self.label4 = QLabel("Maximium: ")
         self.ql3 = QLineEdit()
-        self.label5 = QLabel()
+        self.label5 = QLabel("A > Time for Answer the whole Questions (second): ")
+        self.ql4= QLineEdit()
+        self.label6 = QLabel("B > Time for Answer per Question (second): ")
+        self.ql5 = QLineEdit()
+        self.label7 = QLabel()
         self.button1.clicked.connect(self.start_question)
         self.ly0.addWidget(self.button1, 0, 0)
         self.ly0.addWidget(self.label1, 1, 0)
@@ -235,58 +249,85 @@ class MathTestWindowStart(QWidget):
         self.ql2.setStyleSheet('background-color: white')
         self.ly0.addWidget(self.label4, 4, 0)
         self.ly0.addWidget(self.ql3, 4, 1)
-        self.ly0.addWidget(self.label5, 5, 0)
-        self.label5.setFixedHeight(16)
-        self.label5.setStyleSheet('color: red; font-size: 13px')
         self.ql3.setStyleSheet('background-color: white')
+        self.ly0.addWidget(self.label5, 5, 0)
+        self.ly0.addWidget(self.ql4, 5, 1)
+        self.ql4.setStyleSheet('background-color: white')
+        self.ly0.addWidget(self.label6, 6, 0)
+        self.ly0.addWidget(self.ql5, 6, 1)
+        self.ql5.setStyleSheet('background-color: white')
+        self.ly0.addWidget(self.label7, 7, 0)
+        self.label7.setFixedHeight(16)
+        self.label7.setStyleSheet('color: red; font-size: 13px')
         self.setLayout(self.ly0)
 
     def start_question(self):
         if self.ql1.text() == '' or self.ql2.text() == '' or self.ql3.text() == '':
-            self.label5.setText("Error: Please Complete the form")
+            self.label7.setText("Error: Please Complete the form")
+            return 0
+        if (self.ql4.text() == '' and self.ql5.text() == '') or (self.ql4.text() != '' and self.ql5.text() != ''):
+            self.label7.setText("Error: Please Fill A or B.")
             return 0
         try:
             count_questions = int(self.ql1.text())
             min = int(self.ql2.text())
             max = int(self.ql3.text())
-            self.question_room = QuickTestRoom(self.main_student, count_questions, min, max)
+            time_A = self.ql4.text()
+            time_B = self.ql5.text()
+            if time_A == "":
+                time = int(time_B)
+                A_or_B = 'B'
+            else:
+                time = int(time_A)
+                A_or_B = "A"
+            self.question_room = QuickTestRoom(self.main_student, count_questions, min, max, time, A_or_B)
             self.question_room.show()
         except:
-            self.label5.setText("A mistake happend, Are you sure the info that you enter in form is correct?")
+            self.label7.setText("A mistake happend, Are you sure the info that you enter in form is correct?")
 
 
 
 class QuickTestRoom(QWidget):
-    def __init__(self, main_student, count_questions, mini, maxi):
+    def __init__(self, main_student, count_questions, mini, maxi, time_A_or_B, A_or_B):
         super().__init__()
         self.main_student = main_student
         self.count_questions = count_questions
         self.mini = mini
         self.maxi = maxi
+        self.time = time_A_or_B
+        self.a_or_b = A_or_B
         self.resize(600, 500)
         self.setWindowTitle("Questions")
         self.setStyleSheet("background-color: lightblue;")
         self.point = 0
         self.count = 0
+        self.number_of_question = 1
         self.ly0 = QGridLayout()
         self.num1 = random.randint(mini, maxi)
         self.num2 = random.randint(mini, maxi)
-        self.label1 = QLabel(f'{self.num1} + {self.num2}')
+        self.label1 = QLabel(f'Number {self.number_of_question} >> {self.num1} + {self.num2} = ?')
         self.label1.setStyleSheet('color: darkblue; font-size:15px;')
         self.ql1 = QLineEdit()
         self.ql1.setStyleSheet('background-color: white;')
-        self.button1 = QPushButton('submit & next')
-        self.button1.setStyleSheet('background-color: white; color: black; font-size:13px;')
         self.label2 = QLabel('Points: ')
         self.label2.setStyleSheet('color: black; font-size:13px;')
-        self.button1.clicked.connect(self.submit_next)
         self.ly0.addWidget(self.label1, 0, 0)
         self.ly0.addWidget(self.ql1, 1, 0)
-        self.ly0.addWidget(self.button1, 2, 0)
         self.ly0.addWidget(self.label2, 3, 0)
         self.setLayout(self.ly0)
+        self.timer = QTimer()
+        if self.a_or_b == "A":
+            self.button1 = QPushButton('submit & next')
+            self.button1.setStyleSheet('background-color: white; color: black; font-size:13px;')
+            self.ly0.addWidget(self.button1, 2, 0)
+            QTimer.singleShot(self.time*1000, self._stop_progress)
+            self.button1.clicked.connect(self.submit_next)
+        if self.a_or_b == "B":
+            self.timer.timeout.connect(self.submit_next)
+            self.timer.start(self.time * 1000)
     
     def submit_next(self):
+        self.number_of_question += 1
         answer = self.num1 + self.num2
         if self.ql1.text() != "":
             if answer == int(self.ql1.text()):
@@ -297,26 +338,30 @@ class QuickTestRoom(QWidget):
         self.label2.setText(f"Points: {self.point}")
         self.num1 = random.randint(self.mini, self.maxi)
         self.num2 = random.randint(self.mini, self.maxi)
-        self.label1.setText(f'{self.num1} + {self.num2}')
+        self.label1.setText(f'Number {self.number_of_question} >> {self.num1} + {self.num2} = ?')
         self.count += 1
         if self.count == self.count_questions:
-            for i in reversed(range(self.ly0.count())):
+            self._stop_progress()
+            self.timer.stop()
+    
+    def _stop_progress(self):
+        for i in reversed(range(self.ly0.count())):
                 label_for_delete = self.ly0.itemAt(i).widget()
                 if label_for_delete:
                     label_for_delete.deleteLater()
-            self.main_student.change_point(self.point)
-            self.label_final0 = QLabel("End of Game")
-            self.label_final0.setFixedHeight(10)
-            self.label_final0.setStyleSheet('color: darkblue; font-size:13px')
-            self.label_final1 = QLabel(f'Your Final Score: {self.point}')
-            self.label_final1.setFixedHeight(15)
-            self.label_final1.setStyleSheet('color: darkblue; font-size:13px')
-            self.label_final2 = QLabel(f"Your point in this moment: {self.main_student.get_info()['point']}")
-            self.label_final2.setFixedHeight(15)
-            self.label_final2.setStyleSheet('color: darkblue; font-size:13px')
-            self.ly0.addWidget(self.label_final0, 0, 0)
-            self.ly0.addWidget(self.label_final1, 1, 0)
-            self.ly0.addWidget(self.label_final2, 2, 0)
+        self.main_student.change_point(self.point)
+        self.label_final0 = QLabel("End of Game")
+        self.label_final0.setFixedHeight(10)
+        self.label_final0.setStyleSheet('color: darkblue; font-size:13px')
+        self.label_final1 = QLabel(f'Your Final Score: {self.point}')
+        self.label_final1.setFixedHeight(15)
+        self.label_final1.setStyleSheet('color: darkblue; font-size:13px')
+        self.label_final2 = QLabel(f"Your point in this moment: {self.main_student.get_info()['point']}")
+        self.label_final2.setFixedHeight(15)
+        self.label_final2.setStyleSheet('color: darkblue; font-size:13px')
+        self.ly0.addWidget(self.label_final0, 0, 0)
+        self.ly0.addWidget(self.label_final1, 1, 0)
+        self.ly0.addWidget(self.label_final2, 2, 0)
 
 
 
