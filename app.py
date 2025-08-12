@@ -1,4 +1,5 @@
 import sys
+import math
 import time
 import re
 import random
@@ -49,16 +50,16 @@ class LogIn(QWidget):
         # self.background.setPixmap(self.picture1)
         # self.background.setScaledContents(True)
         # self.background.resize(600, 400)
-        self.setStyleSheet("background-color: green")
+        self.setStyleSheet("background-color: pink")
         self.new_widget = QWidget(self)
         self.new_widget.resize(600, 400)
         self.ly0 = QGridLayout()
         self.label1 = QLabel("nationall code: ")
         self.label1.setFixedHeight(16)
-        self.label1.setStyleSheet('color: white; font-size: 13px;')
+        self.label1.setStyleSheet('color: white; font-size: 13px; font-weight:bold;')
         self.label2 = QLabel("password: ")
         self.label2.setFixedHeight(16)
-        self.label2.setStyleSheet('color: white; font-size: 13px;')
+        self.label2.setStyleSheet('color: white; font-size: 13px; font-weight:bold;')
         self.label3 = QLabel('')
         self.label3.setFixedHeight(18)
         self.label3.setStyleSheet('color: white; font-size: 14px;')
@@ -68,11 +69,11 @@ class LogIn(QWidget):
         self.ql2.setStyleSheet("background-color: white;")
         self.bt1 = QPushButton("Log in")
         self.bt1.clicked.connect(self._log_in_and_check_info)
-        self.bt1.setStyleSheet('background-color: darkblue; color: white; font-size: 13px;')
+        self.bt1.setStyleSheet('background-color: white; color: blue; font-size: 13px; font-weight:bold;')
         self.bt1.setFixedWidth(200)
         self.bt2 = QPushButton("Sign Up")
         self.bt2.clicked.connect(self._sign_up)
-        self.bt2.setStyleSheet('background-color: darkblue; color: white; font-size: 13px;')
+        self.bt2.setStyleSheet('background-color: white; color: blue; font-size: 13px; font-weight:bold;')
         self.bt2.setFixedWidth(200)
         self.ly0.addWidget(self.label1, 0, 0)
         self.ly0.addWidget(self.ql1, 1, 0)
@@ -205,7 +206,7 @@ class StartWindow(QMainWindow):
         # self.main_label.setPixmap(self.picture)
         # self.main_label.setScaledContents(True)
         # self.main_label.resize(600, 600)
-        self.setStyleSheet("background-color: red")
+        self.setStyleSheet("background-color: orange;")
         self.new_widget = QWidget(self)
         self.new_widget.resize(600, 500)
         self.ly0 = QGridLayout(self.new_widget)
@@ -213,10 +214,18 @@ class StartWindow(QMainWindow):
         self.button1.clicked.connect(self.open_room)
         self.button2 = QPushButton("Guese the number")
         self.button2.clicked.connect(self.open_geuse_room)
-        self.button1.setStyleSheet("color:blue; background-color:white; font-size:12px")
+        self.button3 = QPushButton("Tic-Tac-Toe Game")
+        self.button3.clicked.connect(self.open_tictactoe_window)
+        self.button4 = QPushButton("View your Point")
+        self.button4.clicked.connect(self.view_point)
+        self.button1.setStyleSheet("color:blue; background-color:white; font-size:14px; font-weight:bold;")
         self.ly0.addWidget(self.button1, 0, 0)
-        self.button2.setStyleSheet("color:blue; background-color:white; font-size:14px")
+        self.button2.setStyleSheet("color:blue; background-color:white; font-size:14px; font-weight:bold;")
         self.ly0.addWidget(self.button2, 0, 1)
+        self.button3.setStyleSheet("color:blue; background-color:white; font-size:14px; font-weight:bold;")
+        self.ly0.addWidget(self.button3, 1, 0)
+        self.button4.setStyleSheet("color:blue; background-color:white; font-size:14px; font-weight:bold;")
+        self.ly0.addWidget(self.button4, 1, 1)
         self.ly0.setAlignment(Qt.AlignmentFlag.AlignTop)
 
     def open_room(self):
@@ -226,6 +235,29 @@ class StartWindow(QMainWindow):
     def open_geuse_room(self):
         self.new_window1 = GeuseNumber(self.main_student)
         self.new_window1.show()
+
+    def open_tictactoe_window(self):
+        self.new_window2 = TiToeTae(self.main_student)
+        self.new_window2.show()
+
+    def view_point(self):
+        self.new_window3 = ViewPoint(self.main_student)
+        self.new_window3.show()
+
+
+class ViewPoint(QWidget):
+    def __init__(self, main_student):
+        super().__init__()
+        self.main_student = main_student
+        self.setStyleSheet("background-color: purple;")
+        self.resize(250, 250)
+        self.setWindowTitle("Point")
+        self.ly0 = QGridLayout()
+        self.label = QLabel(f"Your Point: {self.main_student.get_info()['point']}")
+        self.label.setStyleSheet("color: gold; font-size: 18px; font-weight: bold;")
+        self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.ly0.addWidget(self.label)
+        self.setLayout(self.ly0)
 
 
 class MathTestWindowStart(QWidget):
@@ -463,6 +495,8 @@ class GeuseNumberStart(QWidget):
         self.main_student = main_student
         self.start = start
         self.end = end
+        self.count = 0
+        self.point = int(math.log2(self.end - self.start + 1)) * 3
         self.target_number = random.randint(self.start, self.end)
         self.resize(600, 500)
         self.setWindowTitle("Geuse Number")
@@ -475,23 +509,167 @@ class GeuseNumberStart(QWidget):
         self.bt1.setStyleSheet("background-color: white;")
         self.label1 = QLabel("")
         self.label1.setFixedHeight(20)
-        self.label1.setStyleSheet("color: green; font-size: 13px")
+        self.label1.setStyleSheet("color: green; font-size: 13px; font-weight: bold;")
         self.ly0.addWidget(self.ql1, 0, 0)
         self.ly0.addWidget(self.bt1, 1, 0)
         self.ly0.addWidget(self.label1, 2, 0)
         self.setLayout(self.ly0)
     
     def _checked_number(self):
+        self.count += 1
         number = int(self.ql1.text())
         if number == self.target_number:
-            self.label1.setText("Successfully!")
+            self._close_program()
+            self.main_student.change_point(self.point)
             return 1
         if number < self.target_number:
             self.label1.setText("Go Up")
+            self.point -= 3
             return 0
         self.label1.setText("Go Down")
+        self.point -= 3
         return 1
+    
+    def _close_program(self):
+        for i in reversed(range(self.ly0.count())):
+            label_deleted = self.ly0.itemAt(i).widget()
+            if label_deleted:
+                label_deleted.deleteLater()
+        self.label1 = QLabel(f"Wow : You geuse the number in {self.count} per question\nYour point in this mission: {self.point}")
+        self.label1.setStyleSheet("color: green; font-size: 18px; font-weight: bold;")
+        self.label1.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.ly0.addWidget(self.label1, 0, 0)
         
+
+class TiToeTae(QWidget):
+    def __init__(self, main_student):
+        super().__init__()
+        self.main_student = main_student
+        self.setStyleSheet('background-color: lightblue;')
+        self.resize(600, 600)
+        self.bt_clicked = []
+        self.bt_bot = []
+        self.all_buttons = []
+        self.ly0 = QGridLayout()
+        self.bt1 = QPushButton()
+        self.bt1.setStyleSheet("background: white;")
+        self.bt1.setFixedSize(150, 150)
+        self.bt1.clicked.connect(self._clicked)
+        self.bt2 = QPushButton()
+        self.bt2.setStyleSheet("background: white;")
+        self.bt2.setFixedSize(150, 150)
+        self.bt2.clicked.connect(self._clicked)
+        self.bt3 = QPushButton()
+        self.bt3.setStyleSheet("background: white;")
+        self.bt3.setFixedSize(150, 150)
+        self.bt3.clicked.connect(self._clicked)
+        self.bt4 = QPushButton()
+        self.bt4.setStyleSheet("background: white;")
+        self.bt4.setFixedSize(150, 150)
+        self.bt4.clicked.connect(self._clicked)
+        self.bt5 = QPushButton()
+        self.bt5.setStyleSheet("background: white;")
+        self.bt5.setFixedSize(150, 150)
+        self.bt5.clicked.connect(self._clicked)
+        self.bt6 = QPushButton()
+        self.bt6.setStyleSheet("background: white;")
+        self.bt6.setFixedSize(150, 150)
+        self.bt6.clicked.connect(self._clicked)
+        self.bt7 = QPushButton()
+        self.bt7.setStyleSheet("background: white;")
+        self.bt7.setFixedSize(150, 150)
+        self.bt7.clicked.connect(self._clicked)
+        self.bt8 = QPushButton()
+        self.bt8.setStyleSheet("background: white;")
+        self.bt8.setFixedSize(150, 150)
+        self.bt8.clicked.connect(self._clicked)
+        self.bt9 = QPushButton()
+        self.bt9.setStyleSheet("background: white;")
+        self.bt9.setFixedSize(150, 150)
+        self.bt9.clicked.connect(self._clicked)
+        self.ly0.addWidget(self.bt1, 0, 0)
+        self.ly0.addWidget(self.bt2, 0, 1)
+        self.ly0.addWidget(self.bt3, 0, 2)
+        self.ly0.addWidget(self.bt4, 1, 0)
+        self.ly0.addWidget(self.bt5, 1, 1)
+        self.ly0.addWidget(self.bt6, 1, 2)
+        self.ly0.addWidget(self.bt7, 2, 0)
+        self.ly0.addWidget(self.bt8, 2, 1)
+        self.ly0.addWidget(self.bt9, 2, 2)
+        self.setLayout(self.ly0)
+        self.all_buttons.extend([self.bt1, self.bt2, self.bt3, self.bt4, self.bt5, self.bt6, self.bt7, self.bt8, self.bt9])
+
+    def check_win(self, list:list):
+        if self.bt1 in list and self.bt2 in list and self.bt3 in list:
+            return 1
+        if self.bt4 in list and self.bt5 in list and self.bt6 in list:
+            return 1 
+        if self.bt7 in list and self.bt8 in list and self.bt9 in list:
+            return 1 
+        if self.bt1 in list and self.bt4 in list and self.bt7 in list:
+            return 1 
+        if self.bt2 in list and self.bt5 in list and self.bt8 in list:
+            return 1 
+        if self.bt3 in list and self.bt6 in list and self.bt9 in list:
+            return 1 
+        if self.bt1 in list and self.bt5 in list and self.bt9 in list:
+            return 1 
+        if self.bt3 in list and self.bt5 in list and self.bt7 in list:
+            return 1 
+        return 0
+
+    def _clicked(self):
+        bt_clicked = self.sender()
+        bt_clicked.setStyleSheet("background-color: green;")
+        self.bt_clicked.append(bt_clicked)
+        if self.check_win(self.bt_clicked):
+            self.final("You Won !!!\nYour point: +20", "green")
+            self.main_student.change_point(20)
+            return 1
+        self.all_buttons.remove(bt_clicked)
+
+        if len(self.all_buttons) == 0:
+            self.final("Draw", "yellow")
+            return 0
+
+        self._clicked_for_bot()
+
+    def _clicked_for_bot(self):
+        for button in self.all_buttons:
+            self.bt_bot.append(button)
+            if self.check_win(self.bt_bot):
+                button.setStyleSheet("background-color: red;")
+                self.final("You Lose  :(\nYour point: -10", "red")
+                self.main_student.change_point(-10)
+                return 0
+            self.bt_bot.remove(button)
+
+        for button in self.all_buttons:
+            self.bt_clicked.append(button)
+            if self.check_win(self.bt_clicked):
+                button.setStyleSheet("background-color: red;")
+                self.bt_bot.append(button)
+                self.all_buttons.remove(button)
+                self.bt_clicked.remove(button)
+                return 0
+            self.bt_clicked.remove(button)
+
+        bt_bot1 = self.all_buttons[random.randint(0, len(self.all_buttons) - 1)]
+        self.bt_bot.append(bt_bot1)
+        self.all_buttons.remove(bt_bot1)
+        bt_bot1.setStyleSheet("background-color: red;")
+
+    def final(self, status, color):
+        for i in reversed(range(self.ly0.count())):
+                label_for_delete = self.ly0.itemAt(i).widget()
+                if label_for_delete:
+                    label_for_delete.deleteLater()
+        label = QLabel(status)
+        label.setStyleSheet(f"color: {color}; font-size: 20px; font-weight: bold")
+        self.ly0.addWidget(label, 0, 0)
+        label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        
+            
 
 
 app = QApplication(sys.argv)
