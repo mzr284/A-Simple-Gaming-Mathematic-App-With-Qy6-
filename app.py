@@ -14,6 +14,7 @@ national_code_validator = r'^\d{10}$'
 
 dict_all_data = {}
 
+aacount_admin = 0
 
 class Student:
     def __init__(self, name, national_code, password):
@@ -43,11 +44,12 @@ class LogIn(QWidget):
         super().__init__()
         self.resize(600, 400)
         self.setWindowTitle("Log In")
-        self.picture1 = QPixmap('C:\Final_Project\entry4.png')
-        self.background = QLabel(self)
-        self.background.setPixmap(self.picture1)
-        self.background.setScaledContents(True)
-        self.background.resize(600, 400)
+        # self.picture1 = QPixmap('C:\Final_Project\entry4.png')
+        # self.background = QLabel(self)
+        # self.background.setPixmap(self.picture1)
+        # self.background.setScaledContents(True)
+        # self.background.resize(600, 400)
+        self.setStyleSheet("background-color: green")
         self.new_widget = QWidget(self)
         self.new_widget.resize(600, 400)
         self.ly0 = QGridLayout()
@@ -61,7 +63,9 @@ class LogIn(QWidget):
         self.label3.setFixedHeight(18)
         self.label3.setStyleSheet('color: white; font-size: 14px;')
         self.ql1 = QLineEdit()
+        self.ql1.setStyleSheet("background-color: white;")
         self.ql2 = QLineEdit()
+        self.ql2.setStyleSheet("background-color: white;")
         self.bt1 = QPushButton("Log in")
         self.bt1.clicked.connect(self._log_in_and_check_info)
         self.bt1.setStyleSheet('background-color: darkblue; color: white; font-size: 13px;')
@@ -107,11 +111,12 @@ class SignUp(QWidget):
         super().__init__()
         self.resize(600, 500)
         self.setWindowTitle("Sign Up")
-        self.picture = QPixmap("C:\Final_Project\log.jpg")
-        self.main_label = QLabel(self)
-        self.main_label.setPixmap(self.picture)
-        self.main_label.setScaledContents(True)
-        self.main_label.resize(600, 500)
+        # self.picture = QPixmap("C:\Final_Project\log.jpg")
+        # self.main_label = QLabel(self)
+        # self.main_label.setPixmap(self.picture)
+        # self.main_label.setScaledContents(True)
+        # self.main_label.resize(600, 500)
+        self.setStyleSheet("background-color: blue")
         self.ly0 = QGridLayout()
         self.label1 = QLabel("Name:")
         self.label1.setStyleSheet("color: white; font-size: 13px; font-weight: bold;")
@@ -136,6 +141,11 @@ class SignUp(QWidget):
         self.bt1 = QPushButton("Sign Up")
         self.bt1.clicked.connect(self._sign_up)
         self.bt1.setStyleSheet("color: black; font-size: 13px; font-weight: bold;")
+        self.ql1.setStyleSheet("background-color: white;")
+        self.ql2.setStyleSheet("background-color: white;")
+        self.ql3.setStyleSheet("background-color: white;")
+        self.ql4.setStyleSheet("background-color: white;")
+        self.bt1.setStyleSheet("background-color: white;")
         self.ly0.addWidget(self.label1, 0, 0)
         self.ly0.addWidget(self.ql1, 1, 0)
         self.ly0.addWidget(self.label2, 2, 0)
@@ -190,17 +200,19 @@ class StartWindow(QMainWindow):
         self.main_student = main_student
         self.resize(600, 500)
         self.setWindowTitle("new summer app!")
-        self.main_label = QLabel(self)
-        self.picture = QPixmap('C:\Final_Project\math2.jpg')
-        self.main_label.setPixmap(self.picture)
-        self.main_label.setScaledContents(True)
-        self.main_label.resize(600, 600)
+        # self.main_label = QLabel(self)
+        # self.picture = QPixmap('C:\Final_Project\math2.jpg')
+        # self.main_label.setPixmap(self.picture)
+        # self.main_label.setScaledContents(True)
+        # self.main_label.resize(600, 600)
+        self.setStyleSheet("background-color: red")
         self.new_widget = QWidget(self)
         self.new_widget.resize(600, 500)
         self.ly0 = QGridLayout(self.new_widget)
         self.button1 = QPushButton('Math Room')
         self.button1.clicked.connect(self.open_room)
-        self.button2 = QPushButton("Academy Corse")
+        self.button2 = QPushButton("Guese the number")
+        self.button2.clicked.connect(self.open_geuse_room)
         self.button1.setStyleSheet("color:blue; background-color:white; font-size:12px")
         self.ly0.addWidget(self.button1, 0, 0)
         self.button2.setStyleSheet("color:blue; background-color:white; font-size:14px")
@@ -210,6 +222,10 @@ class StartWindow(QMainWindow):
     def open_room(self):
         self.new_window = MathTestWindowStart(self.main_student)
         self.new_window.show()
+
+    def open_geuse_room(self):
+        self.new_window1 = GeuseNumber(self.main_student)
+        self.new_window1.show()
 
 
 class MathTestWindowStart(QWidget):
@@ -305,7 +321,23 @@ class QuickTestRoom(QWidget):
         self.ly0 = QGridLayout()
         self.num1 = random.randint(mini, maxi)
         self.num2 = random.randint(mini, maxi)
-        self.label1 = QLabel(f'Number {self.number_of_question} >> {self.num1} + {self.num2} = ?')
+        self.random_num = random.randint(0, 3)
+        if self.random_num == 0:
+            self.math_sign = '+'
+            self.answer = self.num1 + self.num2
+        else:
+            if self.random_num == 1:
+                self.math_sign = "-"
+                self.answer = self.num1 - self.num2
+            else:
+                if self.random_num == 2:
+                    self.math_sign = "*"
+                    self.answer = int(self.num1 * self.num2)
+                else:
+                    self.math_sign = "/"
+                    self.answer = int(self.num1 // self.num2)
+
+        self.label1 = QLabel(f'Number {self.number_of_question} >> {self.num1} {self.math_sign} {self.num2} = ?')
         self.label1.setStyleSheet('color: darkblue; font-size:15px;')
         self.ql1 = QLineEdit()
         self.ql1.setStyleSheet('background-color: white;')
@@ -327,10 +359,10 @@ class QuickTestRoom(QWidget):
             self.timer.start(self.time * 1000)
     
     def submit_next(self):
+        self.stoped = None
         self.number_of_question += 1
-        answer = self.num1 + self.num2
         if self.ql1.text() != "":
-            if answer == int(self.ql1.text()):
+            if self.answer == int(self.ql1.text()):
                 self.point += 3
             else:
                 self.point -= 1
@@ -338,13 +370,30 @@ class QuickTestRoom(QWidget):
         self.label2.setText(f"Points: {self.point}")
         self.num1 = random.randint(self.mini, self.maxi)
         self.num2 = random.randint(self.mini, self.maxi)
-        self.label1.setText(f'Number {self.number_of_question} >> {self.num1} + {self.num2} = ?')
         self.count += 1
         if self.count == self.count_questions:
             self._stop_progress()
+            self.stoped = 1
             self.timer.stop()
+        self.random_num = random.randint(0, 3)
+        if self.random_num == 0:
+            self.math_sign = '+'
+            self.answer = self.num1 + self.num2
+        else:
+            if self.random_num == 1:
+                self.math_sign = "-"
+                self.answer = self.num1 - self.num2
+            else:
+                if self.random_num == 2:
+                    self.math_sign = "*"
+                    self.answer = int(self.num1 * self.num2)
+                else:
+                    self.math_sign = "/"
+                    self.answer = int(self.num1 // self.num2)
+        self.label1.setText(f'Number {self.number_of_question} >> {self.num1} {self.math_sign} {self.num2} = ?')
     
     def _stop_progress(self):
+      if self.stoped != 1:
         for i in reversed(range(self.ly0.count())):
                 label_for_delete = self.ly0.itemAt(i).widget()
                 if label_for_delete:
@@ -364,6 +413,85 @@ class QuickTestRoom(QWidget):
         self.ly0.addWidget(self.label_final2, 2, 0)
 
 
+class GeuseNumber(QWidget):
+    def __init__(self, main_student):
+        super().__init__()
+        self.main_student = main_student
+        self.resize(600, 500)
+        self.setWindowTitle("Geuse the number")
+        self.setStyleSheet("background-color: lightgreen;")
+        self.ly0 = QGridLayout()
+        self.label1 = QLabel("From: ")
+        self.ql1 = QLineEdit()
+        self.ql1.setFixedWidth(120)
+        self.ql1.setStyleSheet('background-color: white')
+        self.label2 = QLabel("To: ")
+        self.ql2 = QLineEdit()
+        self.ql2.setFixedWidth(120)
+        self.ql2.setStyleSheet('background-color: white')
+        self.bt1 = QPushButton("start")
+        self.bt1.clicked.connect(self._start_game)
+        self.bt1.setStyleSheet('background-color: white')
+        self.label3 = QLabel("")
+        self.label3.setFixedHeight(20)
+        self.label3.setStyleSheet('color: red; font-size: 13px')
+        self.ly0.addWidget(self.label1, 0, 0)
+        self.ly0.addWidget(self.ql1, 0, 2)
+        self.ly0.addWidget(self.label2, 1, 0)
+        self.ly0.addWidget(self.ql2, 1, 2)
+        self.ly0.addWidget(self.bt1, 2, 1)
+        self.ly0.addWidget(self.label3, 3, 1)
+        self.setLayout(self.ly0)
+    
+    def _start_game(self):
+        try:
+            if self.ql1.text() == '' or self.ql2.text() == '':
+                self.label3.setText("Please Complete the form")
+                return 0
+            self.start = int(self.ql1.text())
+            self.end = int(self.ql2.text())
+            self.label3.clear()
+            self.new_window = GeuseNumberStart(self.main_student, self.start, self.end)
+            self.new_window.show()
+        except:
+            self.label3.setText("A mistake happend, Are you sure the info that you enter in form is correct?")
+
+
+class GeuseNumberStart(QWidget):
+    def __init__(self, main_student, start, end):
+        super().__init__()
+        self.main_student = main_student
+        self.start = start
+        self.end = end
+        self.target_number = random.randint(self.start, self.end)
+        self.resize(600, 500)
+        self.setWindowTitle("Geuse Number")
+        self.setStyleSheet("background-color: lightblue;")
+        self.ly0 = QGridLayout()
+        self.ql1 = QLineEdit()
+        self.ql1.setStyleSheet("background-color: white;")
+        self.bt1 = QPushButton("start")
+        self.bt1.clicked.connect(self._checked_number)
+        self.bt1.setStyleSheet("background-color: white;")
+        self.label1 = QLabel("")
+        self.label1.setFixedHeight(20)
+        self.label1.setStyleSheet("color: green; font-size: 13px")
+        self.ly0.addWidget(self.ql1, 0, 0)
+        self.ly0.addWidget(self.bt1, 1, 0)
+        self.ly0.addWidget(self.label1, 2, 0)
+        self.setLayout(self.ly0)
+    
+    def _checked_number(self):
+        number = int(self.ql1.text())
+        if number == self.target_number:
+            self.label1.setText("Successfully!")
+            return 1
+        if number < self.target_number:
+            self.label1.setText("Go Up")
+            return 0
+        self.label1.setText("Go Down")
+        return 1
+        
 
 
 app = QApplication(sys.argv)
